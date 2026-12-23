@@ -1,8 +1,15 @@
 # PromptLayer Self-Hosted Rescue
 
-Single-tenant prompt registry, release labels, request logging, and dataset evals for teams leaving PromptLayer. Run it on your own Linux VPS, homelab, or on-prem hardware with Docker Compose.
+Free, open-source, self-hosted prompt registry, release labels, request logging, and dataset evals for teams leaving PromptLayer. Run it on your own Linux VPS, homelab, or on-prem hardware with Docker Compose.
 
-This package is a self-hosted software deliverable. It is not a hosted SaaS.
+Source: [https://github.com/tgifriday/self-hosted-promptlayer.git](https://github.com/tgifriday/self-hosted-promptlayer.git)
+
+```bash
+git clone https://github.com/tgifriday/self-hosted-promptlayer.git
+cd self-hosted-promptlayer
+```
+
+This is a community project. You run it on your own equipment.
 
 ## What you get
 
@@ -142,3 +149,7 @@ pytest -q
 - Mode A stores no provider keys on this server
 - Rotate `RESCUE_API_KEY` when people or CI runners change
 - Put TLS or a private overlay network in front of any non-localhost bind
+
+## License
+
+MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Scott Howell / TGIFriday.com, Inc.
