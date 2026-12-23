@@ -11,6 +11,8 @@ cd self-hosted-promptlayer
 
 This is a community project. You run it on your own equipment.
 
+Community deployment guide: [docs/SELF_HOSTED_GUIDE.md](docs/SELF_HOSTED_GUIDE.md) · [PDF](docs/PromptLayer-Self-Hosted-Rescue-Guide.pdf)
+
 ## What you get
 
 - PromptLayer-compatible REST endpoints (`X-API-KEY`)
@@ -77,10 +79,14 @@ The importer is idempotent on `version_id` and original request IDs. Release lab
 
 Helper clients:
 
-- `clients/python/rescue_client.py`
-- `clients/typescript/rescueClient.ts`
+- `clients/python/rescue_client.py` — requires `httpx` (`pip install httpx`)
+- `clients/typescript/rescueClient.ts` — run with `tsx`, compile with `tsc`, or execute with Node `--experimental-strip-types`
 
 ### Python
+
+```bash
+pip install httpx
+```
 
 ```python
 from clients.python.rescue_client import RescueClient
@@ -93,6 +99,36 @@ tpl = client.get_template(
 )
 messages = tpl["llm_kwargs"]["messages"]
 model = tpl["llm_kwargs"].get("model", "gpt-4o-mini")
+```
+
+### TypeScript
+
+```bash
+# Node 22+ can strip types directly:
+node --experimental-strip-types --input-type=module -e 'import { RescueClient } from "./clients/typescript/rescueClient.ts"; console.log(typeof RescueClient)'
+
+# Or use tsx / tsc:
+npx tsx your-cutover-script.ts
+```
+
+```typescript
+import { RescueClient } from "./clients/typescript/rescueClient.ts";
+
+const client = new RescueClient(); // RESCUE_BASE_URL + RESCUE_API_KEY
+const published = await client.publish(
+  "support-reply",
+  {
+    type: "chat",
+    template_format: "f-string",
+    messages: [{ role: "user", content: [{ type: "text", text: "{customer_message}" }] }],
+    input_variables: ["customer_message"],
+  },
+  { commit_message: "cutover", release_labels: ["prod"] },
+);
+const tpl = await client.getTemplate("support-reply", {
+  label: "prod",
+  input_variables: { customer_message: text },
+});
 ```
 
 ### REST
@@ -124,7 +160,7 @@ curl -sS http://127.0.0.1:8080/prompt-templates/support-reply \
 ```bash
 scripts/backup.sh
 # cron example:
-# 15 2 * * * cd /opt/promptlayer-rescue && scripts/backup.sh
+# 15 2 * * * cd /opt/self-hosted-promptlayer && scripts/backup.sh
 ```
 
 Restore:
@@ -135,13 +171,31 @@ scripts/restore.sh backups/rescue-2026-12-23.sql.gz
 
 ## Tests
 
+Tests need PostgreSQL 16. Pass `DATABASE_URL` for any reachable instance, or run against the Compose stack. Compose does not publish port `5432`, and a generated `.env` password will not match the fixture default `rescue:rescue@127.0.0.1:5432`. Use a dedicated test database so `pytest` does not truncate live registry data.
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-# PostgreSQL 16 must be reachable via DATABASE_URL
-pytest -q
+
+# Option A: any PostgreSQL 16 you can reach
+# export DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/promptlayer_rescue_test
+
+# Option B: the Compose stack
+docker compose up -d
+set -a; source .env; set +a
+docker compose exec -T db createdb -U "$POSTGRES_USER" promptlayer_rescue_test || true
+
+# Run pytest on the Compose network so the unpublished db hostname resolves:
+NET=$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(docker compose ps -q db)")
+docker run --rm --network "$NET" -v "$PWD:/src" -w /src \
+  -e DATABASE_URL="postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/promptlayer_rescue_test" \
+  -e RESCUE_API_KEY=plr_test_key \
+  -e AUTH_SECRET=test-auth-secret \
+  python:3.12-slim bash -lc "pip install -q -r requirements.txt && pytest -q"
 ```
+
+`tests/conftest.py` authenticates with `RESCUE_API_KEY=plr_test_key`. Override that value when your shell has already loaded the live `.env` key.
 
 ## Security notes
 
