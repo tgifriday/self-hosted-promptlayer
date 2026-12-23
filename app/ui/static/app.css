@@ -80,6 +80,14 @@ button, .btn {
   cursor: pointer;
 }
 button.secondary { background: white; color: var(--ink); border-color: var(--line); }
+button:disabled,
+button:disabled:hover {
+  background: #c5c0b6;
+  color: #5d6775;
+  border-color: #c5c0b6;
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .banner { padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; }
 .banner.warn { background: #fff3df; color: var(--warn); }
 .banner.bad { background: #fde8eb; color: var(--bad); }

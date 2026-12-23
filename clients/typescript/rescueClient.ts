@@ -11,11 +11,28 @@ export type RescueTemplate = {
   metadata?: Record<string, unknown> | null;
 };
 
+export type RescuePublishResult = {
+  id: number;
+  prompt_name: string;
+  prompt_version_id: number;
+  version_number: number;
+  tags: string[];
+  prompt_template: unknown;
+  release_labels: string[];
+  metadata?: Record<string, unknown> | null;
+  commit_message?: string | null;
+};
+
 export class RescueClient {
+  private readonly baseUrl: string;
+  private readonly apiKey: string;
+
   constructor(
-    private readonly baseUrl: string = process.env.RESCUE_BASE_URL ?? "",
-    private readonly apiKey: string = process.env.RESCUE_API_KEY ?? "",
+    baseUrl: string = process.env.RESCUE_BASE_URL ?? "",
+    apiKey: string = process.env.RESCUE_API_KEY ?? "",
   ) {
+    this.baseUrl = baseUrl;
+    this.apiKey = apiKey;
     if (!this.baseUrl || !this.apiKey) {
       throw new Error("RESCUE_BASE_URL and RESCUE_API_KEY are required");
     }
@@ -45,6 +62,35 @@ export class RescueClient {
       throw new Error(`Template fetch failed: ${response.status}`);
     }
     return (await response.json()) as RescueTemplate;
+  }
+
+  async publish(
+    promptName: string,
+    promptTemplate: Record<string, unknown>,
+    options: {
+      commit_message?: string;
+      metadata?: Record<string, unknown>;
+      release_labels?: string[];
+      tags?: string[];
+    } = {},
+  ): Promise<RescuePublishResult> {
+    const response = await fetch(`${this.baseUrl.replace(/\/$/, "")}/rest/prompt-templates`, {
+      method: "POST",
+      headers: this.headers(),
+      body: JSON.stringify({
+        prompt_template: { prompt_name: promptName, tags: options.tags ?? [] },
+        prompt_version: {
+          prompt_template: promptTemplate,
+          commit_message: options.commit_message,
+          metadata: options.metadata,
+        },
+        release_labels: options.release_labels,
+      }),
+    });
+    if (!response.ok) {
+      throw new Error(`Publish failed: ${response.status}`);
+    }
+    return (await response.json()) as RescuePublishResult;
   }
 
   async logRequest(payload: Record<string, unknown>): Promise<{ id: number }> {
