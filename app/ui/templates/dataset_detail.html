@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ dataset.name }}{% endblock %}
+{% block heading %}{{ dataset.name }}{% endblock %}
+{% block subhead %}<a href="/datasets">Datasets</a> · {{ rows|length }} rows{% endblock %}
+{% block content %}
+<div class="card">
+  <table>
+    <thead><tr><th>#</th><th>Variables</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ row.row_index }}</td><td><pre>{{ row.variables | pretty }}</pre></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

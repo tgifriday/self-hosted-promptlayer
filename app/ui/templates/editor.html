@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}New prompt{% endblock %}
+{% block heading %}New prompt{% endblock %}
+{% block subhead %}Saving creates version 1. Later edits always create a new immutable version.{% endblock %}
+{% block content %}
+<form class="card" method="post" action="/prompts/new">
+  <label>Name</label>
+  <input name="prompt_name" required>
+  <div class="grid-2">
+    <div>
+      <label>Type</label>
+      <select name="template_type">
+        <option value="chat">Chat</option>
+        <option value="completion">Completion</option>
+      </select>
+    </div>
+    <div>
+      <label>Template format</label>
+      <select name="template_format">
+        <option value="f-string">f-string {var}</option>
+        <option value="jinja2">Jinja2 {{var}}</option>
+      </select>
+    </div>
+  </div>
+  <label>Template</label>
+  <textarea name="body" placeholder="system: You are a helpful assistant.&#10;user: {customer_message}" required></textarea>
+  <label>Commit message</label>
+  <input name="commit_message" maxlength="72">
+  <p><label><input type="checkbox" name="is_snippet" value="1"> This is a reusable snippet</label></p>
+  <button type="submit">Save version</button>
+</form>
+{% endblock %}

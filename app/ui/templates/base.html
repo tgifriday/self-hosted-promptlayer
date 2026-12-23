@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PromptLayer Rescue{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="nav">
+      <h1>Rescue Registry</h1>
+      <p>Workspace: {{ workspace_name }}</p>
+      <a href="/" class="{{ 'active' if request.url.path == '/' }}">Prompt Registry</a>
+      <a href="/playground" class="{{ 'active' if request.url.path.startswith('/playground') }}">Playground</a>
+      <a href="/logs" class="{{ 'active' if request.url.path.startswith('/logs') }}">Request Logs</a>
+      <a href="/datasets" class="{{ 'active' if request.url.path.startswith('/datasets') or request.url.path.startswith('/evals') }}">Datasets & Evals</a>
+      <form method="post" action="/logout"><button class="secondary" type="submit">Sign out</button></form>
+    </aside>
+    <main class="main">
+      <div class="top">
+        <div>
+          <h2>{% block heading %}{% endblock %}</h2>
+          <div class="muted">{% block subhead %}{% endblock %}</div>
+        </div>
+        <div class="mode">{% if mode_b %}Mode B · local provider keys{% else %}Mode A · zero-custody{% endif %}</div>
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Request Logs{% endblock %}
+{% block heading %}Request Logs{% endblock %}
+{% block subhead %}Searchable history of calls logged by your applications.{% endblock %}
+{% block content %}
+<div class="card">
+  <form class="row" method="get" action="/logs">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search input, output, model">
+    <input name="prompt" value="{{ prompt }}" placeholder="Prompt name">
+    <input name="status" value="{{ status }}" placeholder="Status">
+    <input name="tag" value="{{ tag }}" placeholder="Tag">
+    <button type="submit">Filter</button>
+  </form>
+</div>
+<div class="card">
+  {% if items|length == 0 %}
+    <p>No request logs match these filters.</p>
+  {% else %}
+  <table>
+    <thead><tr><th>Time</th><th>Prompt</th><th>Model</th><th>Status</th><th>Latency</th><th>Tokens</th><th>Tags</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        <td><a href="/logs/{{ item.row.id }}">{{ item.row.request_start_time }}</a></td>
+        <td>{{ item.row.prompt_name or '—' }} {% if item.row.prompt_version_number %}v{{ item.row.prompt_version_number }}{% endif %}</td>
+        <td>{{ item.row.engine or '—' }}</td>
+        <td>{{ item.row.status }}</td>
+        <td>{{ item.latency if item.latency is not none else '—' }} ms</td>
+        <td>{{ item.row.input_tokens or 0 }}/{{ item.row.output_tokens or 0 }}</td>
+        <td>{{ (item.row.tags or [])|join(', ') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

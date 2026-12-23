@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Playground{% endblock %}
+{% block heading %}Playground{% endblock %}
+{% block subhead %}Render a saved version and optionally run it with local Mode B keys.{% endblock %}
+{% block content %}
+{% if not mode_b %}
+<div class="banner warn">Mode A is active. Fetching and rendering templates still works from your applications. Playground model runs stay disabled until you add a spend-capped provider key.</div>
+{% endif %}
+{% if error %}<div class="banner bad">{{ error }}</div>{% endif %}
+<form class="card" method="post" action="/playground">
+  <label>Prompt</label>
+  <select name="prompt_name">
+    {% for prompt in prompts %}
+      <option value="{{ prompt.prompt_name }}" {% if selected and selected.prompt_name == prompt.prompt_name %}selected{% endif %}>{{ prompt.prompt_name }}</option>
+    {% endfor %}
+  </select>
+  <div class="grid-2">
+    <div><label>Label</label><input name="label" placeholder="production"></div>
+    <div><label>Version</label><input name="version" type="number" min="1"></div>
+  </div>
+  {% for name in variables %}
+    <label>{{ name }}</label>
+    <input name="var_{{ name }}" value="{{ (input_variables or {}).get(name, '') }}">
+  {% endfor %}
+  {% if mode_b %}
+    <div class="grid-2">
+      <div>
+        <label>Provider</label>
+        <select name="provider">{% for provider in providers %}<option value="{{ provider }}">{{ provider }}</option>{% endfor %}</select>
+      </div>
+      <div><label>Model override</label><input name="model" placeholder="optional"></div>
+    </div>
+  {% endif %}
+  <p><button type="submit" {% if not mode_b %}disabled{% endif %}>Run</button></p>
+</form>
+{% if result %}
+<div class="card">
+  <h3>Result · v{{ result.version }}</h3>
+  <pre>{{ result.text }}</pre>
+</div>
+{% endif %}
+{% endblock %}

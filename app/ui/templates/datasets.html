@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Datasets & Evals{% endblock %}
+{% block heading %}Datasets & Evals{% endblock %}
+{% block subhead %}CSV rows, prompt runs, and score summaries.{% endblock %}
+{% block content %}
+{% if error %}<div class="banner bad">{{ error }}</div>{% endif %}
+{% if not mode_b %}
+<div class="banner warn">Mode A is active. You can store datasets and inspect past evals, but running prompts from this UI needs a local provider key in <code>.env</code>.</div>
+{% endif %}
+<div class="grid-2">
+  <form class="card" method="post" action="/datasets" enctype="multipart/form-data">
+    <h3>Import CSV dataset</h3>
+    <label>Name</label>
+    <input name="name" required>
+    <label>CSV file</label>
+    <input type="file" name="file" accept=".csv,text/csv" required>
+    <p class="muted">Include an <code>expected</code> column to score exact matches.</p>
+    <button type="submit">Create dataset</button>
+  </form>
+  <form class="card" method="post" action="/evals/run">
+    <h3>Run eval</h3>
+    <label>Dataset</label>
+    <select name="dataset_id">{% for dataset in datasets %}<option value="{{ dataset.id }}">{{ dataset.name }}</option>{% endfor %}</select>
+    <label>Prompt</label>
+    <select name="prompt_name">{% for prompt in prompts %}<option value="{{ prompt.prompt_name }}">{{ prompt.prompt_name }}</option>{% endfor %}</select>
+    <label>Release label (optional)</label>
+    <input name="label" placeholder="production">
+    <label>Expected column</label>
+    <input name="expected_key" value="expected">
+    <p><button type="submit" {% if not mode_b %}disabled{% endif %}>Run eval</button></p>
+  </form>
+</div>
+<div class="card">
+  <h3>Datasets</h3>
+  <ul>
+    {% for dataset in datasets %}
+      <li><a href="/datasets/{{ dataset.id }}">{{ dataset.name }}</a></li>
+    {% else %}
+      <li class="muted">No datasets yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+<div class="card">
+  <h3>Recent evals</h3>
+  <ul>
+    {% for run in evals %}
+      <li><a href="/evals/{{ run.id }}">Eval {{ run.id }}</a> · {{ run.summary.score if run.summary else run.status }}</li>
+    {% else %}
+      <li class="muted">No eval runs yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

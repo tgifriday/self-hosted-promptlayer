@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Eval {{ run.id }}{% endblock %}
+{% block heading %}Eval {{ run.id }}{% endblock %}
+{% block subhead %}<a href="/datasets">Datasets</a> · {{ run.summary.score if run.summary else run.status }}{% endblock %}
+{% block content %}
+<div class="card">
+  <table>
+    <thead><tr><th>Row</th><th>Expected</th><th>Output</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for row in results %}
+      <tr>
+        <td>{{ row.dataset_row_id }}</td>
+        <td>{{ row.expected or '—' }}</td>
+        <td><pre>{{ row.output_text or row.error_message }}</pre></td>
+        <td>{% if row.passed is sameas true %}pass{% elif row.passed is sameas false %}fail{% else %}n/a{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

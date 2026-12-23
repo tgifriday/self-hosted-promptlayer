@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · PromptLayer Rescue</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="login-wrap">
+    <form class="card login" method="post" action="/login">
+      <h2>PromptLayer Rescue</h2>
+      <p class="muted">Sign in with the local <code>RESCUE_API_KEY</code>. Provider keys are not required.</p>
+      {% if error %}<div class="banner bad">{{ error }}</div>{% endif %}
+      <label for="api_key">API key</label>
+      <input id="api_key" name="api_key" type="password" autocomplete="current-password" required>
+      <input type="hidden" name="next" value="{{ next }}">
+      <p><button type="submit">Open workspace</button></p>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ prompt.prompt_name }}{% endblock %}
+{% block heading %}{{ prompt.prompt_name }}{% endblock %}
+{% block subhead %}<a href="/">Registry</a> · v{{ selected.number }} · {{ template_format }}{% if prompt.is_snippet %} · snippet{% endif %}{% endblock %}
+{% block content %}
+{% if preview_error %}<div class="banner bad">{{ preview_error }}</div>{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <h3>Selected version</h3>
+    <p class="muted">{{ selected.commit_message or 'No commit message' }}</p>
+    <p>Variables: {{ variables|join(', ') or 'none' }}</p>
+    <pre>{{ plain }}</pre>
+    {% if preview_plain %}
+      <h4>Snippet-resolved preview</h4>
+      <pre>{{ preview_plain }}</pre>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Release labels</h3>
+    <p class="muted">Moving a label does not create a version. Unknown labels never fall back to latest.</p>
+    <ul>
+      {% for name, number in label_map.items() %}
+        <li><span class="chip">{{ name }}</span> → v{{ number }}</li>
+      {% else %}
+        <li class="muted">No labels assigned.</li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="/prompts/{{ prompt.id }}/labels" class="row">
+      <input name="name" placeholder="production" required>
+      <input name="version_number" type="number" min="1" value="{{ selected.number }}" required>
+      <button type="submit">Promote / roll back</button>
+    </form>
+    <h3>History</h3>
+    <ul>
+      {% for version in versions %}
+        <li>
+          <a href="/prompts/{{ prompt.id }}?version={{ version.number }}">v{{ version.number }}</a>
+          {% if version.number != selected.number %}
+            · <a href="/prompts/{{ prompt.id }}?version={{ selected.number }}&compare={{ version.number }}">diff</a>
+          {% endif %}
+          <span class="muted" style="white-space: pre-wrap;">{{ version.commit_message or '' }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% if diff %}
+<div class="card">
+  <h3>Diff vs v{{ compare }}</h3>
+  <pre class="diff">{{ diff or 'No textual differences.' }}</pre>
+</div>
+{% endif %}
+<div class="card">
+  <h3>Save a new version</h3>
+  <form method="post" action="/prompts/{{ prompt.id }}/versions">
+    <div class="grid-2">
+      <div>
+        <label>Type</label>
+        <select name="template_type">
+          <option value="chat" {% if selected.prompt_template.get('type') != 'completion' %}selected{% endif %}>Chat</option>
+          <option value="completion" {% if selected.prompt_template.get('type') == 'completion' %}selected{% endif %}>Completion</option>
+        </select>
+      </div>
+      <div>
+        <label>Template format</label>
+        <select name="template_format">
+          <option value="f-string" {% if template_format == 'f-string' %}selected{% endif %}>f-string</option>
+          <option value="jinja2" {% if template_format == 'jinja2' %}selected{% endif %}>Jinja2</option>
+        </select>
+      </div>
+    </div>
+    <label>Template</label>
+    <textarea name="body">{{ plain }}</textarea>
+    <label>Commit message</label>
+    <input name="commit_message" maxlength="72">
+    <p><button type="submit">Save as new version</button></p>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Request {{ row.id }}{% endblock %}
+{% block heading %}Request {{ row.id }}{% endblock %}
+{% block subhead %}<a href="/logs">Request Logs</a> · {{ row.prompt_name or 'unlinked prompt' }}{% endblock %}
+{% block content %}
+<div class="card">
+  <p>Status: {{ row.status }} · Model: {{ row.engine }} · Latency: {{ latency if latency is not none else '—' }} ms</p>
+  <p>Tokens: {{ row.input_tokens }}/{{ row.output_tokens }} · Cost: {{ row.price }} · Score: {{ row.score }}</p>
+  <p>Tags: {{ (row.tags or [])|join(', ') or '—' }}</p>
+  {% if row.prompt_name %}<p><a href="/?q={{ row.prompt_name }}">Open prompt</a></p>{% endif %}
+</div>
+<div class="grid-2">
+  <div class="card"><h3>Input</h3><pre>{{ row.input_payload | pretty }}</pre></div>
+  <div class="card"><h3>Output</h3><pre>{{ row.output_payload | pretty }}</pre></div>
+</div>
+<div class="card"><h3>Variables & metadata</h3><pre>{{ row.prompt_input_variables | pretty }}
+{{ row.metadata_json | pretty }}</pre></div>
+{% endblock %}

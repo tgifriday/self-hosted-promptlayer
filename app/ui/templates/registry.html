@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Prompt Registry{% endblock %}
+{% block heading %}Prompt Registry{% endblock %}
+{% block subhead %}Named prompts, snippets, versions, and release labels.{% endblock %}
+{% block content %}
+<div class="card">
+  <form class="row" method="get" action="/">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search prompts">
+    <select name="kind">
+      <option value="all" {% if kind == 'all' %}selected{% endif %}>All</option>
+      <option value="prompts" {% if kind == 'prompts' %}selected{% endif %}>Prompts</option>
+      <option value="snippets" {% if kind == 'snippets' %}selected{% endif %}>Snippets</option>
+    </select>
+    <button type="submit">Filter</button>
+    <a class="btn" href="/prompts/new" style="padding:8px 10px;border-radius:8px;color:white;">New prompt</a>
+  </form>
+</div>
+<div class="card">
+  {% if empty %}
+    <p>No prompts yet. Publish one from the API or create it here, then import a PromptLayer export if you have one.</p>
+  {% elif prompts|length == 0 %}
+    <p>No prompts match this filter.</p>
+  {% else %}
+  <table>
+    <thead><tr><th>Name</th><th>Type</th><th>Latest</th><th>Labels</th><th>Tags</th></tr></thead>
+    <tbody>
+    {% for prompt in prompts %}
+      <tr>
+        <td><a href="/prompts/{{ prompt.id }}">{{ prompt.name }}</a></td>
+        <td>{% if prompt.is_snippet %}<span class="chip snippet">snippet</span>{% else %}<span class="chip">prompt</span>{% endif %}</td>
+        <td>v{{ prompt.latest }}</td>
+        <td>{% for label in prompt.labels %}<span class="chip">{{ label }}</span>{% else %}—{% endfor %}</td>
+        <td>{{ prompt.tags|join(', ') or '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}
